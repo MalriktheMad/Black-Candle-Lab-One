@@ -1,5 +1,5 @@
-import { CandlewickLab } from "./CandlewickLab";
+import { OrbitalExplorerLab } from "./OrbitalExplorerLab";
 
 export default function Home() {
-  return <CandlewickLab />;
+  return <OrbitalExplorerLab />;
 }
