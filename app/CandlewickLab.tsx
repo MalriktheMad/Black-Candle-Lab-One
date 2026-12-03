@@ -19,6 +19,7 @@ const directionKeys: Record<string, Direction> = {
 };
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const playerName = "Orbital Explorer";
 
 export function CandlewickLab() {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -55,7 +56,7 @@ export function CandlewickLab() {
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.domElement.setAttribute(
       "aria-label",
-      "Interactive 3D view of Cosmonaut One",
+      `Interactive 3D view of ${playerName}`,
     );
     viewport.appendChild(renderer.domElement);
 
@@ -142,37 +143,51 @@ export function CandlewickLab() {
     loadingPlaceholder.receiveShadow = true;
     modelAnchor.add(loadingPlaceholder);
 
-    let cosmonaut: THREE.Group | null = null;
+    let playerModel: THREE.Group | null = null;
     const modelLoader = new GLTFLoader();
     modelLoader.load(
-      `${basePath}/models/cosmonaut.glb`,
+      `${basePath}/models/orbital-explorer.glb`,
       (gltf) => {
-        cosmonaut = gltf.scene;
-        cosmonaut.traverse((child) => {
-          if (child instanceof THREE.Mesh) {
-            child.castShadow = true;
-            child.receiveShadow = true;
+        const model = gltf.scene;
+        // The exported ship faces -Z. Show its front to the starting camera.
+        model.rotation.y = -Math.PI / 2;
+        model.traverse((child) => {
+          if (!(child instanceof THREE.Mesh)) return;
+          child.castShadow = true;
+          child.receiveShadow = true;
+          if (!child.geometry.hasAttribute("normal")) {
+            child.geometry.computeVertexNormals();
+          }
+          const materials = Array.isArray(child.material)
+            ? child.material
+            : [child.material];
+          for (const material of materials) {
+            if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+            material.flatShading = false;
+            material.metalness = 0.1;
+            material.roughness = 0.9;
           }
         });
 
-        const sourceBounds = new THREE.Box3().setFromObject(cosmonaut);
+        const sourceBounds = new THREE.Box3().setFromObject(model);
         const sourceSize = sourceBounds.getSize(new THREE.Vector3());
         if (sourceSize.y > 0) {
-          cosmonaut.scale.setScalar(2.8 / sourceSize.y);
+          model.scale.setScalar(2.8 / sourceSize.y);
         }
 
-        cosmonaut.updateMatrixWorld(true);
-        const scaledBounds = new THREE.Box3().setFromObject(cosmonaut);
+        model.updateMatrixWorld(true);
+        const scaledBounds = new THREE.Box3().setFromObject(model);
         const center = scaledBounds.getCenter(new THREE.Vector3());
-        cosmonaut.position.set(-center.x, -scaledBounds.min.y, -center.z);
+        model.position.set(-center.x, -scaledBounds.min.y, -center.z);
 
         modelAnchor.remove(loadingPlaceholder);
         loadingPlaceholder.geometry.dispose();
-        modelAnchor.add(cosmonaut);
+        modelAnchor.add(model);
+        playerModel = model;
       },
       undefined,
       (error) => {
-        console.error("Could not load the cosmonaut model", error);
+        console.error(`Could not load the ${playerName} model`, error);
       },
     );
 
@@ -326,8 +341,8 @@ export function CandlewickLab() {
       controls.dispose();
       renderer.dispose();
       texture.dispose();
-      if (cosmonaut) {
-        cosmonaut.traverse((child) => {
+      if (playerModel) {
+        playerModel.traverse((child) => {
           if (!(child instanceof THREE.Mesh)) return;
           child.geometry.dispose();
           const materials = Array.isArray(child.material)
@@ -410,7 +425,7 @@ export function CandlewickLab() {
           Prototype online
         </p>
         <h1 id="lab-title">
-          Cosmonaut One
+          {playerName}
           <span>Field Test</span>
         </h1>
         <p className="intro-copy">
@@ -436,7 +451,7 @@ export function CandlewickLab() {
 
       <section className="movement-panel" aria-label="Movement controls">
         <div className="movement-copy">
-          <span>Move Cosmonaut One</span>
+          <span>Move {playerName}</span>
           <small>WASD / ARROW KEYS</small>
         </div>
         <div className="d-pad">

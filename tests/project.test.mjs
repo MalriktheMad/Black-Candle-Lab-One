@@ -4,7 +4,7 @@ import test from "node:test";
 
 const projectRoot = new URL("../", import.meta.url);
 
-test("keeps the Cosmonaut One prototype wired to its required assets", async () => {
+test("keeps the Orbital Explorer prototype wired to its required assets", async () => {
   const [component, layout] = await Promise.all([
     readFile(new URL("app/CandlewickLab.tsx", projectRoot), "utf8"),
     readFile(new URL("app/layout.tsx", projectRoot), "utf8"),
@@ -12,10 +12,12 @@ test("keeps the Cosmonaut One prototype wired to its required assets", async () 
     access(new URL("public/Candlewick/candlewick1.png", projectRoot)),
     access(new URL("public/Candlewick/candlewick2.png", projectRoot)),
     access(new URL("public/Candlewick/candlewick3.png", projectRoot)),
+    access(new URL("public/models/orbital-explorer.glb", projectRoot)),
   ]);
 
   assert.match(component, /candlewick\.png/);
   assert.match(component, /brand-candlewick/);
   assert.match(component, /OrbitControls/);
-  assert.match(layout, /Cosmonaut One Field Test/);
+  assert.match(component, /\/models\/orbital-explorer\.glb/);
+  assert.match(layout, /Orbital Explorer Field Test/);
 });
