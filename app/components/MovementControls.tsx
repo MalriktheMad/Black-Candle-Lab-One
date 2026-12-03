@@ -1,4 +1,5 @@
 import type { PointerEvent } from "react";
+import { PLAYER_NAME } from "../game/config";
 import type { Direction } from "../game/controls";
 
 type Props = {
@@ -36,7 +37,7 @@ export function MovementControls({ pressed }: Props) {
   return (
     <section className="movement-panel" aria-label="Movement controls">
       <div className="movement-copy">
-        <span>Move Cosmonaut One</span>
+        <span>Move {PLAYER_NAME}</span>
         <small>WASD / ARROW KEYS</small>
       </div>
       <div className="d-pad">

@@ -1,5 +1,5 @@
-import { CosmonautLab } from "./CosmonautLab";
+import { OrbitalExplorerLab } from "./OrbitalExplorerLab";
 
 export default function Home() {
-  return <CosmonautLab />;
+  return <OrbitalExplorerLab />;
 }

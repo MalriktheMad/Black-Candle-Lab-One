@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatedBrand } from "./components/AnimatedBrand";
 import { MovementControls } from "./components/MovementControls";
+import { PLAYER_NAME } from "./game/config";
 import {
   createLabZeroTest,
   type LabZeroTest,
 } from "./game/LabZeroTest";
 import type { Direction } from "./game/controls";
 
-export function CosmonautLab() {
+export function OrbitalExplorerLab() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const positionRef = useRef<HTMLSpanElement>(null);
   const gameRef = useRef<LabZeroTest | null>(null);
@@ -54,7 +55,7 @@ export function CosmonautLab() {
           Prototype online
         </p>
         <h1 id="lab-title">
-          Cosmonaut One
+          {PLAYER_NAME}
           <span>Field Test</span>
         </h1>
         <p className="intro-copy">

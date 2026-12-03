@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { basePath, MODEL_HEIGHT, MODEL_URL } from "./config";
+import { basePath, MODEL_HEIGHT, MODEL_URL, PLAYER_NAME } from "./config";
 
 type World = {
   actor: THREE.Group;
@@ -95,40 +95,54 @@ export function createWorld(scene: THREE.Scene): World {
   modelAnchor.add(loadingPlaceholder);
 
   let disposed = false;
-  let cosmonaut: THREE.Group | null = null;
+  let playerModel: THREE.Group | null = null;
 
   new GLTFLoader().load(
     MODEL_URL,
     (gltf) => {
       if (disposed) return;
 
-      cosmonaut = gltf.scene;
-      cosmonaut.traverse((child) => {
-        if (child instanceof THREE.Mesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
+      const model = gltf.scene;
+      // The exported ship faces -Z. Show its front to the starting camera.
+      model.rotation.y = -Math.PI / 2;
+      model.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        child.castShadow = true;
+        child.receiveShadow = true;
+        if (!child.geometry.hasAttribute("normal")) {
+          child.geometry.computeVertexNormals();
+        }
+        const materials = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
+        for (const material of materials) {
+          if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+          material.flatShading = false;
+          material.metalness = 0.1;
+          material.roughness = 0.9;
         }
       });
 
-      const sourceBounds = new THREE.Box3().setFromObject(cosmonaut);
+      const sourceBounds = new THREE.Box3().setFromObject(model);
       const sourceSize = sourceBounds.getSize(new THREE.Vector3());
       if (sourceSize.y > 0) {
-        cosmonaut.scale.setScalar(MODEL_HEIGHT / sourceSize.y);
+        model.scale.setScalar(MODEL_HEIGHT / sourceSize.y);
       }
 
-      cosmonaut.updateMatrixWorld(true);
-      const scaledBounds = new THREE.Box3().setFromObject(cosmonaut);
+      model.updateMatrixWorld(true);
+      const scaledBounds = new THREE.Box3().setFromObject(model);
       const center = scaledBounds.getCenter(new THREE.Vector3());
-      cosmonaut.position.set(-center.x, -scaledBounds.min.y, -center.z);
+      model.position.set(-center.x, -scaledBounds.min.y, -center.z);
 
       modelAnchor.remove(loadingPlaceholder);
       loadingPlaceholder.geometry.dispose();
       placeholderMaterials.forEach(disposeMaterial);
       texture.dispose();
-      modelAnchor.add(cosmonaut);
+      modelAnchor.add(model);
+      playerModel = model;
     },
     undefined,
-    (error) => console.error("Could not load the cosmonaut model", error),
+    (error) => console.error(`Could not load the ${PLAYER_NAME} model`, error),
   );
 
   const glowMaterial = new THREE.MeshBasicMaterial({
@@ -202,8 +216,8 @@ export function createWorld(scene: THREE.Scene): World {
       placeholderMaterials.forEach(disposeMaterial);
       texture.dispose();
 
-      if (cosmonaut) {
-        cosmonaut.traverse((child) => {
+      if (playerModel) {
+        playerModel.traverse((child) => {
           if (!(child instanceof THREE.Mesh)) return;
           child.geometry.dispose();
           const materials = Array.isArray(child.material)

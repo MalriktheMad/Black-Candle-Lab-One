@@ -4,6 +4,7 @@ import {
   CAMERA_START,
   CAMERA_TARGET_HEIGHT,
   MOVEMENT_SPEED,
+  PLAYER_NAME,
 } from "./config";
 import {
   getDirectionForKey,
@@ -50,7 +51,7 @@ export function createLabZeroTest({
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.domElement.setAttribute(
     "aria-label",
-    "Interactive 3D view of Cosmonaut One",
+    `Interactive 3D view of ${PLAYER_NAME}`,
   );
   viewport.appendChild(renderer.domElement);
 

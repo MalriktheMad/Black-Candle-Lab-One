@@ -8,31 +8,31 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Cosmonaut One Field Test — Black Candle Lab 01",
+  title: "Orbital Explorer Field Test — Black Candle Lab 01",
   description:
-    "Move Cosmonaut One through a neon 3D lab and orbit the camera on desktop or mobile.",
+    "Move the Orbital Explorer through a neon 3D lab and orbit the camera on desktop or mobile.",
   icons: {
     icon: `${basePath}/candlewick.png`,
     shortcut: `${basePath}/candlewick.png`,
   },
   openGraph: {
-    title: "Cosmonaut One Field Test",
+    title: "Orbital Explorer Field Test",
     description:
-      "Black Candle Lab 01 — a mobile-first generated 3D character prototype.",
+      "Black Candle Lab 01 — a mobile-first 3D ship prototype.",
     images: [
       {
         url: `${basePath}/Candlewick/candlewick1.png`,
         width: 200,
         height: 190,
-        alt: "Cosmonaut One inside the Black Candle laboratory",
+        alt: "Black Candle Lab artwork",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Cosmonaut One Field Test",
+    title: "Orbital Explorer Field Test",
     description:
-      "Black Candle Lab 01 — a mobile-first generated 3D character prototype.",
+      "Black Candle Lab 01 — a mobile-first 3D ship prototype.",
     images: [`${basePath}/Candlewick/candlewick1.png`],
   },
 };
